@@ -40,7 +40,9 @@ data class StudentUiState(
      * book are always open; after that a lesson opens once the one before it is done.
      */
     fun isLocked(lesson: Lesson): Boolean {
+        val sourceId = lesson.content.workbook?.designId
         val book = CatoCurriculum.forGradeAndSubject(lesson.grade, lesson.subject)
+            .filter { sourceId == null || it.content.workbook?.designId == sourceId }
         val i = book.indexOfFirst { it.id == lesson.id }
         return i > 1 && !isDone(lesson.id) && !isDone(book[i - 1].id)
     }

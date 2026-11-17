@@ -80,6 +80,8 @@ data class GameRound(
     val buckets: List<String> = emptyList(),
     val items: List<BucketItem> = emptyList(),
     val explanation: String? = null,
+    /** Per-round hands-on interaction for the Level 2 workbook activities. */
+    val lkg: LkgTask? = null,
 )
 
 /**
@@ -104,6 +106,8 @@ data class LessonContent(
     val rounds: List<GameRound> = emptyList(),
     /** Workbook crafts to do after the lesson. Shown on the result screen. */
     val crafts: List<Craft> = emptyList(),
+    val activity: String = "",
+    val workbook: WorkbookRef? = null,
 )
 
 @Serializable

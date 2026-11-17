@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Godot contains an optional OBB downloader. This app loads its PCK entirely from
+         bundled assets and never invokes that downloader or posts its notifications. -->
+    <issue id="NotificationPermission">
+        <ignore regexp=".*com\.google\.android\.vending\.expansion\.downloader\.SystemFacade.*" />
+    </issue>
+</lint>

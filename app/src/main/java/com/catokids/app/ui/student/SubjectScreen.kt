@@ -107,6 +107,10 @@ fun SubjectScreen(
             }
 
             itemsIndexed(lessons) { index, lesson ->
+                val source = lesson.content.workbook
+                if (source != null && (index == 0 || lessons[index - 1].content.workbook?.designId != source.designId)) {
+                    SectionHeader(source.title, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                }
                 val nextId = lessons.firstOrNull { !state.isDone(it.id) && !state.isLocked(it) }?.id
                 val stars = state.starsFor(lesson.id)
                 val done = state.isDone(lesson.id)
@@ -216,12 +220,18 @@ private fun LessonRow(
                 )
                 EmojiText(
                     if (playful) com.catokids.app.ui.games.toyFor(lesson).subtitle
-                    else "${lesson.gameType.title} · ${lesson.roundCount} rounds",
+                    else lesson.content.activity.ifBlank { "${lesson.gameType.title} · ${lesson.roundCount} rounds" },
                     style = MaterialTheme.typography.bodySmall,
                     color = CatoPalette.InkSoft,
                     maxLines = 1,
                 )
                 if (stars > 0) StarRow(stars, size = 16.dp, animate = false, modifier = Modifier.padding(top = Space.xs))
+                lesson.content.workbook?.let { source ->
+                    val pages = if (source.firstPage == source.lastPage) "page ${source.firstPage}"
+                        else "pages ${source.firstPage}–${source.lastPage}"
+                    Text("${source.title} · $pages",
+                        style = MaterialTheme.typography.labelSmall, color = CatoPalette.InkSoft)
+                }
             }
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {

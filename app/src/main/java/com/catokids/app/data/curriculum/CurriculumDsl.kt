@@ -19,6 +19,8 @@ internal class LessonBuilder(
         speak: String? = null,
         rounds: List<GameRound>,
         crafts: List<Craft> = emptyList(),
+        activity: String = "",
+        workbook: WorkbookRef? = null,
     ) {
         lessons += Lesson(
             id = "${grade.wire.lowercase()}_${subject.wire}_$id",
@@ -29,7 +31,7 @@ internal class LessonBuilder(
             description = description,
             order = lessons.size,
             gameType = game,
-            content = LessonContent(intro = intro, speak = speak, rounds = rounds, crafts = crafts),
+            content = LessonContent(intro = intro, speak = speak, rounds = rounds, crafts = crafts, activity = activity, workbook = workbook),
         )
     }
 

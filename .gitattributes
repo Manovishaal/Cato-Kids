@@ -22,3 +22,6 @@ gradlew        text eol=lf
 *.jks          binary
 *.apk          binary
 *.aab          binary
+*.pck          binary
+*.wav          binary
+*.ttf          binary

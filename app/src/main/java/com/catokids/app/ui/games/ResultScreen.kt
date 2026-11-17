@@ -115,7 +115,8 @@ fun GameResultScreen(
                         if (!playful) CountingCell("🎯", score, "%", "Score")
                         ScoreCell("✅", "$correct/$total", if (playful) "First try" else "Correct")
                         CountingCell("⏱️", seconds, "s", "Time")
-                        CountingCell("🪙", stars * 2 + correct, "", "Coins")
+                        // Must match what ProgressRepository.recordResult actually awards.
+                        CountingCell("🪙", correct * 2, "", "Coins")
                     }
                 }
             }

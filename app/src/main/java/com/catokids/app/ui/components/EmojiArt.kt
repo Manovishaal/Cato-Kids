@@ -86,7 +86,7 @@ fun EmojiArt(
 
 /** True when [glyph] is a picture key the app can draw. */
 fun hasArt(glyph: String): Boolean = normaliseGlyph(glyph).let {
-    it in ART_IMAGES || it in ART_ICONS || it in ART_DRAWN
+    it in ART_IMAGES || it in ART_ICONS || it in ART_DRAWN || it in LKG_DRAWN_ART
 }
 
 /** One picture key, filling [modifier]'s bounds. */
@@ -95,7 +95,7 @@ fun ArtPicture(glyph: String, modifier: Modifier = Modifier, contentDescription:
     val key = normaliseGlyph(glyph)
     val image = ART_IMAGES[key]
     val icon = ART_ICONS[key]
-    val drawn = ART_DRAWN[key]
+    val drawn = ART_DRAWN[key] ?: LKG_DRAWN_ART[key]
     when {
         image != null -> Image(
             painter = painterResource(image),
@@ -148,6 +148,34 @@ fun DrawnArt(spec: String, modifier: Modifier = Modifier) {
             close()
         }
         when (kind) {
+            "lotus" -> {
+                drawOval(Color(0xFF458B51), Offset(o.x + s * .1f, o.y + s * .72f), Size(s * .8f, s * .15f))
+                listOf(.1f to .38f, .48f to .38f, .29f to .18f).forEach { (x, y) ->
+                    val petal = Path().apply {
+                        moveTo(o.x + s * .5f, o.y + s * .78f)
+                        quadraticTo(o.x + s * (x - .1f), o.y + s * y, o.x + s * (x + .2f), o.y + s * (y - .1f))
+                        quadraticTo(o.x + s * (x + .5f), o.y + s * y, o.x + s * .5f, o.y + s * .78f)
+                    }
+                    drawPath(petal, Color(0xFFE790B6)); drawPath(petal, Color(0xFFAD467A), style = Stroke(s * .02f))
+                }
+            }
+            "snake" -> {
+                val body = Path().apply { moveTo(o.x + s * .15f, o.y + s * .8f); cubicTo(o.x + s * .9f, o.y + s, o.x + s * .05f, o.y + s * .4f, o.x + s * .65f, o.y + s * .3f) }
+                drawPath(body, Color(0xFF57A85F), style = Stroke(s * .15f, cap = StrokeCap.Round))
+                drawOval(Color(0xFF57A85F), Offset(o.x + s * .56f, o.y + s * .17f), Size(s * .3f, s * .21f))
+                drawCircle(Color.Black, s * .022f, Offset(o.x + s * .76f, o.y + s * .22f))
+                drawLine(Color(0xFFDE5B60), Offset(o.x + s * .85f, o.y + s * .29f), Offset(o.x + s * .95f, o.y + s * .29f), s * .02f)
+            }
+            "crocodile" -> {
+                val green = Color(0xFF578D47)
+                drawOval(green, Offset(o.x + s * .15f, o.y + s * .4f), Size(s * .58f, s * .3f))
+                drawRoundRect(green, Offset(o.x + s * .59f, o.y + s * .41f), Size(s * .36f, s * .19f), androidx.compose.ui.geometry.CornerRadius(s * .05f))
+                drawPath(poly(.02f to .32f, .3f to .55f, .13f to .59f), green)
+                listOf(.29f, .56f).forEach { x -> drawLine(green, Offset(o.x + s * x, o.y + s * .6f), Offset(o.x + s * (x - .06f), o.y + s * .79f), s * .09f, StrokeCap.Round) }
+                drawCircle(green, s * .065f, Offset(o.x + s * .68f, o.y + s * .39f))
+                drawCircle(Color.Black, s * .018f, Offset(o.x + s * .7f, o.y + s * .37f))
+                drawLine(Color(0xFF34532E), Offset(o.x + s * .73f, o.y + s * .55f), Offset(o.x + s * .92f, o.y + s * .55f), s * .015f)
+            }
             "circle" -> {
                 drawCircle(fill, s * 0.42f, center)
                 drawCircle(edge, s * 0.42f, center, style = stroke)
@@ -311,7 +339,7 @@ private fun prepareInline(text: String): Pair<AnnotatedString, Set<String>>? {
         while (i < text.length) {
             val cluster = clusterAt(text, i)
             val key = normaliseGlyph(cluster)
-            if (key in ART_IMAGES || key in ART_ICONS || key in ART_DRAWN) {
+            if (hasArt(key)) {
                 ids.add(cluster)
                 appendInlineContent(cluster, cluster)
                 i += cluster.length

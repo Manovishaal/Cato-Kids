@@ -92,7 +92,8 @@ fun GameHostScreen(
             Spacer(Modifier.height(28.dp))
             CatoTopBar(
                 title = lesson.title,
-                subtitle = if (toy) toyFor(lesson).let { "${it.subtitle} · ${it.cue}" } else "${lesson.gameType.emoji} ${lesson.gameType.title}",
+                subtitle = if (toy) toyFor(lesson).let { "${it.subtitle} · ${it.cue}" }
+                    else lesson.content.activity.ifBlank { "${lesson.gameType.emoji} ${lesson.gameType.title}" },
                 onBack = onExit,
             ) {
                 Text(

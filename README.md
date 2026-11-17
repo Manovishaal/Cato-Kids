@@ -18,12 +18,20 @@ the same structure as the printed books.
 
 | | |
 |---|---|
-| **107 lessons** | 9 book/level combinations, all bundled in the app |
-| **9 game engines** | Trace, Find-them-all, Count-and-tap, Match pairs, Sort it out, Shape hunt, Listen-and-pick, Build the word, Quiz |
+| **164 lessons** | 9 book/level combinations, all bundled in the app |
+| **9 classic engines + 16 LKG interactions** | Trace, Find-them-all, Count-and-tap, Match pairs, Sort it out, Shape hunt, Listen-and-pick, Build the word, Quiz |
 | **5 roles** | Student, Teacher, Parent, Administrator, School — each with its own home |
 | **Real auth** | Supabase email + password, role stamped at signup, Row Level Security per role |
 | **Offline first** | Every lesson plays with no network; progress is written to the device and synced when possible |
 | **Bundled artwork** | 205 illustrations, so every child sees the same apple. Charts, confetti, progress rings and backdrops stay Canvas-drawn |
+
+### LKG workbook update
+
+Level 2 follows the four full Canva books: English, Written, Math and EVS. Its **88 lessons** use 16 interaction families, including memory, sentence building, sets, tens/ones, clock hands, spatial placement, painting and ordered trails. Each chapter has a distinct activity goal; related chapters share mechanics. Instructions can be heard again, and mistakes stay inside the game while reports count first-try performance.
+
+LKG launches full-screen Godot play worlds with moving objects, physics, dragging, firefly trails, finger painting, train cargo and clock hands. See [Godot integration and rebuilding](docs/GODOT_INTEGRATION.md).
+
+See [LKG workbook alignment](docs/LKG_WORKBOOK_ALIGNMENT.md) for source links, page ranges, the complete activity map and verification details. These are chapter adaptations with selected practice, not a page-for-page copy of every worksheet.
 
 ### The five roles
 

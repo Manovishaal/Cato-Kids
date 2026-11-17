@@ -10,7 +10,7 @@ class ScoringTest {
 
     private fun stateWith(correct: Int, total: Int): GameUiState {
         // Quiz-style grades; Pre-KG toys score differently (see below).
-        val lesson = CatoCurriculum.all.first { it.grade != Grade.PREKG && it.content.rounds.size >= total }
+        val lesson = CatoCurriculum.all.first { it.grade == Grade.UKG && it.content.rounds.size >= total }
         val trimmed = lesson.copy(content = lesson.content.copy(rounds = lesson.content.rounds.take(total)))
         return GameUiState(lesson = trimmed, correct = correct, wrong = total - correct)
     }

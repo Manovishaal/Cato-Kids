@@ -18,7 +18,7 @@ glyph,codepoints,unicode_name,uses,used_in,asset,source,creator,license,source_u
 🪙,1fa99,coin,12,AssignmentDetailScreen CharacterCreatorScreen ProfileScreen ResultScreen RewardsScreen ShopScreen StudentHomeScreen TeacherResourcesScreen ToyBoxGameScreen,,Material Symbols: paid,Google,Apache-2.0,https://fonts.google.com/icons
 ⚪,26aa,medium white circle,11,LkgCurriculum PreKgCurriculum ToyBoxViewModel UkgCurriculum,,Drawn by the app (circle:white),Cato Kids,Project's own,
 🌸,1f338,cherry blossom,11,PreKgCurriculum UkgCurriculum,art_1f338,Kenney Nature Kit: flower_redA,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/nature-kit
-🍇,1f347,grapes,11,Alphabet LkgCurriculum PreKgCurriculum ToyGames,art_1f347,Kenney Food Kit: grapes,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/food-kit
+🍇,1f347,grapes,11,Alphabet LkgCurriculum PreKgCurriculum ToyGames,art_1f347,FreeSVG: vestor-illustration-of-ripe-grapes (2015-12-28),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/vestor-illustration-of-ripe-grapes
 🔴,1f534,large red circle,11,LkgCurriculum PreKgCrafts PreKgCurriculum SampleData ShopCatalog,,Drawn by the app (circle:red),Cato Kids,Project's own,
 🟡,1f7e1,large yellow circle,11,LkgCurriculum PreKgCurriculum SampleData ShopCatalog,,Drawn by the app (circle:yellow),Cato Kids,Project's own,
 🍊,1f34a,tangerine,10,Alphabet LkgCurriculum PreKgCrafts PreKgCurriculum ToyGames,art_1f34a,Kenney Food Kit: orange,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/food-kit
@@ -53,7 +53,7 @@ glyph,codepoints,unicode_name,uses,used_in,asset,source,creator,license,source_u
 🐰,1f430,rabbit face,7,Alphabet Games3D PreKgCurriculum ShopCatalog,art_1f430,Kenney Animal Pack Remastered: rabbit,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/animal-pack-remastered
 👂,1f442,ear,7,Curriculum PreKgCurriculum UkgCurriculum,art_1f442,FreeSVG: gray-ear-illustration (2019-01-18),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/gray-ear-illustration
 📬,1f4ec,open mailbox with raised flag,7,AssignmentDetailScreen AssignmentsScreen Domain StudentHomeScreen SubmissionsReviewScreen,,Material Symbols: mark_email_unread,Google,Apache-2.0,https://fonts.google.com/icons
-🚌,1f68c,bus,7,LkgCurriculum PreKgCurriculum UkgCurriculum,art_1f68c,Kenney Car Kit: van,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/car-kit
+🚌,1f68c,bus,7,LkgCurriculum PreKgCurriculum UkgCurriculum,art_1f68c,FreeSVG: bus-school (2019-11-26),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/bus-school
 🚗,1f697,automobile,7,LkgCurriculum PreKgCurriculum UkgCurriculum,art_1f697,Kenney Car Kit: sedan,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/car-kit
 🟥,1f7e5,large red square,7,LkgCurriculum PreKgCurriculum UkgCurriculum,,Drawn by the app (square:red),Cato Kids,Project's own,
 🦉,1f989,owl,7,Cartoons PreKgCurriculum Role,art_1f989,Kenney Animal Pack Remastered: owl,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/animal-pack-remastered
@@ -105,7 +105,7 @@ glyph,codepoints,unicode_name,uses,used_in,asset,source,creator,license,source_u
 🗣,1f5e3,speaking head in silhouette,4,ParentScreen PreKgCurriculum TeacherResources,,Material Symbols: record_voice_over,Google,Apache-2.0,https://fonts.google.com/icons
 😋,1f60b,face savouring delicious food,4,ToyEngines ToyGames,art_1f60b,FreeSVG: happy-smiley-arvin61r58 (2019-11-17),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/happy-smiley-arvin61r58
 🚀,1f680,rocket,4,AuthScreens ExtraCourseComposerScreen PreKgCurriculum ToyBoxGameScreen,art_1f680,FreeSVG: starting-rocket (2019-11-26),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/starting-rocket
-🥚,1f95a,egg,4,Alphabet PreKgCurriculum ShopCatalog,art_1f95a,Kenney Food Kit: egg,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/food-kit
+🥚,1f95a,egg,4,Alphabet PreKgCurriculum ShopCatalog,art_1f95a,FreeSVG: vector-illustration-of-brown-egg (2014-01-29),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/vector-illustration-of-brown-egg
 🥬,1f96c,leafy green,4,PreKgCurriculum,art_1f96c,Kenney Food Kit: cabbage,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/food-kit
 🦅,1f985,eagle,4,PreKgCurriculum,art_1f985,FreeSVG: 1535411319 (2020-05-11),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/1535411319
 🪑,1fa91,chair,4,LkgCurriculum UkgCurriculum,art_1fa91,Kenney Furniture Kit: chair,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/furniture-kit
@@ -211,7 +211,7 @@ glyph,codepoints,unicode_name,uses,used_in,asset,source,creator,license,source_u
 ▸,25b8,black right-pointing small triangle,1,TeacherResourcesScreen,,Material Symbols: chevron_right,Google,Apache-2.0,https://fonts.google.com/icons
 ○,25cb,white circle,1,AssignToClassDialog,,Drawn by the app (circle:white),Cato Kids,Project's own,
 ●,25cf,black circle,1,AssignToClassDialog,,Drawn by the app (circle:black),Cato Kids,Project's own,
-☕,2615,hot beverage,1,PreKgCurriculum,art_2615,Kenney Food Kit: cup-tea,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/food-kit
+☕,2615,hot beverage,1,PreKgCurriculum,art_2615,FreeSVG: teacup-and-saucer (2018-07-08),OpenClipart via FreeSVG.org,CC0-1.0,https://freesvg.org/teacup-and-saucer
 ☝,261d,white up pointing index,1,PreKgCurriculum,,Material Symbols: touch_app,Google,Apache-2.0,https://fonts.google.com/icons
 ♻,267b,black universal recycling symbol,1,UkgCurriculum,,Material Symbols: recycling,Google,Apache-2.0,https://fonts.google.com/icons
 ⛰,26f0,mountain,1,UkgCurriculum,art_26f0,Kenney Hexagon Kit: stone-mountain,Kenney (kenney.nl),CC0-1.0,https://kenney.nl/assets/hexagon-kit

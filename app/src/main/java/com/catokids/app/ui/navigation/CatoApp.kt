@@ -243,6 +243,20 @@ fun CatoApp(container: AppContainer, debugOpenLesson: String? = null) {
                 arguments = listOf(navArgument("lessonId") { type = NavType.StringType }),
             ) { entry ->
                 val lessonId = entry.arguments?.getString("lessonId").orEmpty()
+                val engineLesson = CatoCurriculum.lesson(lessonId)?.takeIf { it.grade == Grade.LKG && it.content.rounds.all { r -> r.lkg != null } }
+                if (engineLesson != null) {
+                    com.catokids.app.game.GodotLessonLauncher(
+                        lesson = engineLesson,
+                        container = container,
+                        onFinished = { result ->
+                            nav.navigate(Routes.result(lessonId, result.score, result.correct, result.total, result.stars, result.seconds)) {
+                                popUpTo(Routes.LESSON) { inclusive = true }
+                            }
+                        },
+                        onExit = { nav.popBackStack() },
+                    )
+                    return@composable
+                }
                 val vm: GameViewModel = viewModel(
                     key = "game-$lessonId",
                     factory = GameViewModel.factory(container, lessonId),
@@ -295,7 +309,16 @@ fun CatoApp(container: AppContainer, debugOpenLesson: String? = null) {
                             popUpTo(Routes.RESULT) { inclusive = true }
                         }
                     },
-                    onKeepLearning = { nav.navigateTop(Routes.STUDENT_HOME) },
+                    onKeepLearning = {
+                        // Carry on with the next lesson in the same book; home after the last one.
+                        val next = CatoCurriculum.lesson(lessonId)?.let { done ->
+                            val book = CatoCurriculum.forGradeAndSubject(done.grade, done.subject)
+                            book.getOrNull(book.indexOfFirst { it.id == done.id } + 1)
+                        }
+                        if (next != null) nav.navigate(Routes.lesson(next.id)) {
+                            popUpTo(Routes.RESULT) { inclusive = true }
+                        } else nav.navigateTop(Routes.STUDENT_HOME)
+                    },
                     crafts = CatoCurriculum.lesson(lessonId)?.content?.crafts.orEmpty(),
                     playful = CatoCurriculum.lesson(lessonId)?.grade == com.catokids.app.data.model.Grade.PREKG,
                 )

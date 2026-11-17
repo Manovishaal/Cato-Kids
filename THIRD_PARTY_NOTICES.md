@@ -53,7 +53,7 @@ the Animal Pack and Board Game Icons are rendered from Kenney's own vector files
 | City Kit (Commercial) | building-c, building-skyscraper-a | https://kenney.nl/assets/city-kit-commercial |
 | City Kit (Suburban) | building-type-a | https://kenney.nl/assets/city-kit-suburban |
 | Cube Pets | animal-bee, animal-cat, animal-fish, animal-lion, animal-tiger | https://kenney.nl/assets/cube-pets |
-| Food Kit | apple, banana, cabbage, carrot, coconut, cookie, cup-tea, egg, grapes, honey, ice-cream, lemon, lollypop, mushroom, onion, orange, peanut-butter, pear, pineapple, plate-dinner, salad, soda-glass, strawberry, tomato, utensil-spoon, watermelon | https://kenney.nl/assets/food-kit |
+| Food Kit | apple, banana, cabbage, carrot, coconut, cookie, honey, ice-cream, lemon, lollypop, mushroom, onion, orange, peanut-butter, pear, pineapple, plate-dinner, salad, soda-glass, strawberry, tomato, utensil-spoon, watermelon | https://kenney.nl/assets/food-kit |
 | Furniture Kit | bedSingle, cardboardBoxClosed, chair, televisionVintage | https://kenney.nl/assets/furniture-kit |
 | Hexagon Kit | sand-desert, stone-mountain, water-island | https://kenney.nl/assets/hexagon-kit |
 | Mini Characters | aid-glasses, aid-sunglasses, character-female-a, character-female-b, character-female-c, character-female-d, character-female-e, character-female-f, character-knight, character-male-a, character-male-b, character-male-c, character-male-d, character-male-e, character-male-f, character-robot, character-soldier, character-worker, shield-round | https://kenney.nl/assets/mini-characters |
@@ -80,6 +80,7 @@ have a white background removed.
 | cloud | baby-cloud | OpenClipart | 2017-10-23 | https://freesvg.org/baby-cloud |
 | dolphin | baby-dolphin | OpenClipart | 2018-09-22 | https://freesvg.org/baby-dolphin |
 | bubbles | bubbles | OpenClipart | 2016-04-04 | https://freesvg.org/bubbles |
+| bus | bus-school | OpenClipart | 2019-11-26 | https://freesvg.org/bus-school |
 | ant | cartoon-ant | OpenClipart | 2016-09-08 | https://freesvg.org/cartoon-ant |
 | bat | cartoon-bat | OpenClipart | 2016-09-28 | https://freesvg.org/cartoon-bat |
 | cloud with rain | cartoon-cloud-image | OpenClipart | 2017-01-21 | https://freesvg.org/cartoon-cloud-image |
@@ -141,6 +142,7 @@ have a white background removed.
 | peacock | studiofibonacci-cartoon-peacock | OpenClipart | 2019-11-15 | https://freesvg.org/studiofibonacci-cartoon-peacock |
 | see-no-evil monkey | stuffed-monkey | OpenClipart | 2016-04-06 | https://freesvg.org/stuffed-monkey |
 | white sun with small cloud | sun-and-cloud | OpenClipart | 2018-04-02 | https://freesvg.org/sun-and-cloud |
+| hot beverage | teacup-and-saucer | OpenClipart | 2018-07-08 | https://freesvg.org/teacup-and-saucer |
 | toothbrush | toothbrush-vector-image | OpenClipart | 2014-12-18 | https://freesvg.org/toothbrush-vector-image |
 | top hat | top-hat | OpenClipart | 2017-03-24 | https://freesvg.org/top-hat |
 | vertical traffic light | traffic-signalization | OpenClipart | 2016-11-11 | https://freesvg.org/traffic-signalization |
@@ -154,8 +156,10 @@ have a white background removed.
 | x-ray | vector-drawing-of-reclining-skeleton | OpenClipart | 2014-10-17 | https://freesvg.org/vector-drawing-of-reclining-skeleton |
 | lower left ballpoint pen | vector-drawing-of-simple-plastic-pen | OpenClipart | 2014-12-27 | https://freesvg.org/vector-drawing-of-simple-plastic-pen |
 | thumbs up sign | vector-drawing-of-thumbs-up-man-hand | OpenClipart | 2015-07-29 | https://freesvg.org/vector-drawing-of-thumbs-up-man-hand |
+| egg | vector-illustration-of-brown-egg | OpenClipart | 2014-01-29 | https://freesvg.org/vector-illustration-of-brown-egg |
 | briefs | vector-illustration-of-swim-trunks | OpenClipart | 2015-07-29 | https://freesvg.org/vector-illustration-of-swim-trunks |
 | wind blowing face | vector-image-of-blue-mr-wind-cloud | OpenClipart | 2015-08-05 | https://freesvg.org/vector-image-of-blue-mr-wind-cloud |
+| grapes | vestor-illustration-of-ripe-grapes | OpenClipart | 2015-12-28 | https://freesvg.org/vestor-illustration-of-ripe-grapes |
 | volcano | volcano-simplified-by-juhele | OpenClipart | 2019-11-16 | https://freesvg.org/volcano-simplified-by-juhele |
 | magic wand | wand-with-stars-vector-graphics | OpenClipart | 2014-03-28 | https://freesvg.org/wand-with-stars-vector-graphics |
 | droplet | water-drop-vector-graphics | happy guyy | 2014-11-07 | https://freesvg.org/water-drop-vector-graphics |
@@ -183,3 +187,8 @@ Shown live with SceneView in the Pre-KG games. Public domain — Creative Common
 | File | Model | Creator | Source |
 |---|---|---|---|
 | cute-red-dino.glb | Cute Red Dino (the "Feed the monster" dino) | Exceptional_3D | https://poly.pizza/m/WAkBnE6ydO |
+
+
+## Godot Engine 4.5.2
+
+Godot Engine is used for the embedded LKG games, under the MIT license. Copyright (c) 2014-present Godot Engine contributors; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. The full license is included at `docs/godot/LICENSE.txt` and in the Android assets as `godot-LICENSE.txt`. Game scenery and feedback audio are original; the game reuses the illustration and font assets credited above.

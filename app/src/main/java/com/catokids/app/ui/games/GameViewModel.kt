@@ -34,7 +34,8 @@ data class GameUiState(
     val round: GameRound? get() = lesson?.content?.rounds?.getOrNull(roundIndex)
     val totalRounds: Int get() = lesson?.content?.rounds?.size ?: 0
     val progress: Float get() = if (totalRounds == 0) 0f else roundIndex.toFloat() / totalRounds
-    private val toy: Boolean get() = lesson?.grade == com.catokids.app.data.model.Grade.PREKG
+    private val toy: Boolean get() = lesson?.grade == com.catokids.app.data.model.Grade.PREKG ||
+        lesson?.content?.rounds?.any { it.lkg != null } == true
     /**
      * Pre-KG toys always finish with the right answer, so their score counts the wrong tries
      * on the way; reports also get "right first time" through [firstTry].
@@ -166,7 +167,7 @@ class GameViewModel(
                 stars = s.stars,
                 score = s.score,
                 // For toys this is "rounds right first time", so reports see real wrong tries.
-                correct = if (s.lesson?.grade == com.catokids.app.data.model.Grade.PREKG) s.firstTry else s.correct,
+                correct = if (s.lesson?.grade == com.catokids.app.data.model.Grade.PREKG || lesson.content.rounds.any { it.lkg != null }) s.firstTry else s.correct,
                 total = s.totalRounds,
                 seconds = s.elapsedSeconds,
             )

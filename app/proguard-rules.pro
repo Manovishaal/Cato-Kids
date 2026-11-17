@@ -14,3 +14,7 @@
 -keep class io.ktor.** { *; }
 -dontwarn io.ktor.**
 -dontwarn org.slf4j.**
+
+# Godot calls these bridge methods through JNI annotations/reflection.
+-keep class org.godotengine.** { *; }
+-keep class com.catokids.app.game.CatoGamePlugin { *; }

@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.security.MessageDigest
 
 plugins {
     alias(libs.plugins.android.application)
@@ -76,6 +77,9 @@ android {
 }
 
 dependencies {
+    implementation("org.godotengine:godot:4.5.2.stable")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.lifecycle.compose)
@@ -110,3 +114,34 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
 }
+
+// Android Studio can build the committed pack without requiring the Godot editor.
+// Editing game source requires a fresh pack; fail instead of shipping stale gameplay.
+val verifyGodotPack by tasks.registering {
+    val gameDir = rootProject.file("game/lkg")
+    val pack = file("src/main/assets/lkg_game.pck")
+    inputs.dir(gameDir).withPropertyName("godotSource")
+    inputs.file(pack).withPropertyName("godotPack")
+    doLast {
+        fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+        fun hash(bytes: ByteArray) = hex(MessageDigest.getInstance("SHA-256").digest(bytes))
+        val manifest = gameDir.resolve("pack_manifest.json").readText()
+        fun field(name: String) = Regex("\"$name\"\\s*:\\s*\"([^\"]+)\"").find(manifest)?.groupValues?.get(1)
+        val digest = MessageDigest.getInstance("SHA-256")
+        gameDir.walkTopDown().filter { it.isFile }.filter { source ->
+            val rel = source.relativeTo(gameDir)
+            rel.invariantSeparatorsPath.split('/').none { it in setOf(".godot", "dev", "tests") } && source.name !in setOf("pack_manifest.json", ".gitignore")
+        }.sortedBy { it.relativeTo(gameDir).invariantSeparatorsPath }.forEach { source ->
+            digest.update(source.relativeTo(gameDir).invariantSeparatorsPath.toByteArray(Charsets.UTF_8))
+            digest.update(0.toByte())
+            val data = if (source.extension in setOf("gd", "tscn", "godot", "cfg", "json", "import", "uid", "txt"))
+                source.readText(Charsets.UTF_8).replace("\r\n", "\n").toByteArray(Charsets.UTF_8) else source.readBytes()
+            digest.update(hash(data).toByteArray(Charsets.UTF_8))
+            digest.update(10.toByte())
+        }
+        check(field("godot") == "4.5.2.stable" && field("source_sha256") == hex(digest.digest()) && field("pack_sha256") == hash(pack.readBytes())) {
+            "Godot pack is stale. Run: python tools/build_godot.py --godot <Godot-4.5.2-executable>"
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(verifyGodotPack) }

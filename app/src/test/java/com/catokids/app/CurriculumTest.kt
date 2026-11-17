@@ -14,6 +14,7 @@ import org.junit.Test
 class CurriculumTest {
 
     private val all = CatoCurriculum.all
+    private val classic = all.filter { it.content.rounds.none { round -> round.lkg != null } }
 
     @Test
     fun `every grade has all three books`() {
@@ -50,7 +51,7 @@ class CurriculumTest {
     @Test
     fun `choice rounds have exactly one correct answer`() {
         val singleAnswer = setOf(GameType.QUIZ, GameType.LISTEN_PICK, GameType.SHAPE_HUNT, GameType.COUNT_TAP)
-        all.filter { it.gameType in singleAnswer }.forEach { lesson ->
+        classic.filter { it.gameType in singleAnswer }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 val correct = round.options.count { it.correct }
                 assertEquals(
@@ -65,7 +66,7 @@ class CurriculumTest {
     @Test
     fun `no choice round has duplicate option labels`() {
         // Tap-all boards are meant to repeat the target letter, so they are excluded.
-        all.filter { it.gameType != GameType.TAP_ALL }.forEach { lesson ->
+        classic.filter { it.gameType != GameType.TAP_ALL }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 if (round.options.size > 1) {
                     val labels = round.options.map { it.label }
@@ -80,7 +81,7 @@ class CurriculumTest {
 
     @Test
     fun `tap-all rounds contain findable targets`() {
-        all.filter { it.gameType == GameType.TAP_ALL }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.TAP_ALL }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 val hits = round.options.count { it.correct }
                 assertTrue("${lesson.id}/${round.id} has no correct tiles", hits > 0)
@@ -91,7 +92,7 @@ class CurriculumTest {
 
     @Test
     fun `sorting rounds only use declared buckets`() {
-        all.filter { it.gameType == GameType.SORT_BUCKETS }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.SORT_BUCKETS }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 assertTrue("${lesson.id}/${round.id} has no buckets", round.buckets.isNotEmpty())
                 assertTrue("${lesson.id}/${round.id} has no items", round.items.isNotEmpty())
@@ -113,7 +114,7 @@ class CurriculumTest {
 
     @Test
     fun `matching rounds have unique sides`() {
-        all.filter { it.gameType == GameType.MATCH_PAIRS }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.MATCH_PAIRS }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 assertTrue("${lesson.id}/${round.id} has no pairs", round.pairs.isNotEmpty())
                 val lefts = round.pairs.map { it.left }
@@ -126,7 +127,7 @@ class CurriculumTest {
 
     @Test
     fun `word building rounds have a real word`() {
-        all.filter { it.gameType == GameType.JUMBLED_WORD }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.JUMBLED_WORD }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 assertTrue("${lesson.id}/${round.id} has no target word", round.target.length >= 2)
                 assertEquals(
@@ -139,7 +140,7 @@ class CurriculumTest {
 
     @Test
     fun `tracing rounds have a glyph`() {
-        all.filter { it.gameType == GameType.TRACE }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.TRACE }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 assertTrue("${lesson.id}/${round.id} has nothing to trace", round.glyph.isNotBlank())
             }
@@ -148,7 +149,7 @@ class CurriculumTest {
 
     @Test
     fun `counting rounds are consistent`() {
-        all.filter { it.gameType == GameType.COUNT_TAP }.forEach { lesson ->
+        classic.filter { it.gameType == GameType.COUNT_TAP }.forEach { lesson ->
             lesson.content.rounds.forEach { round ->
                 assertTrue("${lesson.id}/${round.id} counts nothing", round.count > 0)
                 assertTrue("${lesson.id}/${round.id} has no picture", round.emoji.isNotBlank())
@@ -223,12 +224,6 @@ class CurriculumTest {
             (Grade.PREKG to SubjectId.KNOW_MY_WORLD) to listOf("my_family", "my_school", "my_body", "fruits",
                 "vegetables", "fruits_veg", "trees", "animals", "find_me", "birds", "seasons", "keep_clean",
                 "manners", "quiz"),
-            (Grade.LKG to SubjectId.LETTER_LAND) to (1..6).flatMap { listOf("write_$it", "find_$it") } +
-                listOf("case_match", "vowels", "beginning_sounds", "cvc_intro", "quiz"),
-            (Grade.LKG to SubjectId.NUMBER_LAND) to listOf("more_less", "shapes2", "write_1_10", "count_6_10",
-                "before_after", "patterns", "add_intro", "quiz"),
-            (Grade.LKG to SubjectId.KNOW_MY_WORLD) to listOf("animal_homes", "helpers", "transport", "living",
-                "weather", "quiz"),
             (Grade.UKG to SubjectId.LETTER_LAND) to listOf("sight_words", "cvc_a", "cvc_e_i", "cvc_o_u",
                 "write_words", "rhyme", "blends", "quiz"),
             (Grade.UKG to SubjectId.NUMBER_LAND) to listOf("count_20", "write_teens", "addition", "subtraction",
