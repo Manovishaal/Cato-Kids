@@ -18,6 +18,9 @@ object Models3D {
     const val MUD = "models3d/food/cookie-chocolate.glb"
     const val FOAM = "models3d/food/whipped-cream.glb"
 
+    /** The hungry letter monster: "Cute Red Dino" by Exceptional_3D (CC0, via poly.pizza). No built-in animations. */
+    const val DINO = "models3d/creatures/cute-red-dino.glb"
+
     /** Animals by picture, with the short word the voice uses for them. */
     private val animals: Map<String, Pair<String, String>> = mapOf(
         "🐷" to ("${PETS}pig.glb" to "pig"),
@@ -35,7 +38,7 @@ object Models3D {
     fun animalName(emoji: String): String = animals[key(emoji)]?.second ?: "puppy"
 
     /** Every model file the games can load — checked by the unit tests. */
-    val allPaths: Set<String> get() = animals.values.map { it.first }.toSet() + MUD + FOAM
+    val allPaths: Set<String> get() = animals.values.map { it.first }.toSet() + MUD + FOAM + DINO
 
     /** Pre-KG lessons that need the 3D engine. */
     val lessons3D = setOf(ToyGames.BATH)

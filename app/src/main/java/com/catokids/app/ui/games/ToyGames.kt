@@ -45,7 +45,10 @@ import io.github.sceneview.Scene
 import io.github.sceneview.math.Position
 import io.github.sceneview.math.Rotation
 import io.github.sceneview.node.ModelNode
+import androidx.compose.animation.core.AnimationVector1D
 import io.github.sceneview.rememberCameraNode
+import io.github.sceneview.rememberEngine
+import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 import io.github.sceneview.utils.worldToView
 import kotlinx.coroutines.delay
@@ -95,7 +98,7 @@ internal fun SayOnStart(key: Any, text: String, onSay: (String) -> Unit, delayMs
 // =================================================================== Feed the letter monster
 
 /**
- * A big fuzzy monster with a letter on its tummy is hungry. Drag (or tap) a picture to
+ * A hungry 3D baby dino holds up its letter. Drag (or tap) a picture to
  * its mouth. Right one: CHOMP, burp, hearts. Wrong one: "No no!" and it spits it back.
  */
 @Composable
@@ -140,6 +143,8 @@ fun LetterMonsterGame(
         val itemPx = with(density) { 84.dp.toPx() }
         val homes = List(foods.size) { i -> Offset(w * (0.14f + i * 0.24f), h * 0.80f) }
         val positions = remember(round.id) { foods.indices.map { Animatable(homes[it], Offset.VectorConverter) } }
+        // Where the dino's mouth is on screen: food hops here to be eaten.
+        val mouthAt = monsterCenter + Offset(-radius * 0.45f, -radius * 0.5f)
 
         fun feed(i: Int) {
             if (busy || eaten != null) return
@@ -150,7 +155,7 @@ fun LetterMonsterGame(
                 lookAt = monsterCenter
                 launch { mouth.animateTo(1f, tween(200)) }
                 // Hop into the mouth.
-                positions[i].animateTo(monsterCenter + Offset(0f, radius * 0.25f), tween(380, easing = FastOutSlowInEasing))
+                positions[i].animateTo(mouthAt, tween(380, easing = FastOutSlowInEasing))
                 if (food.correct) {
                     eaten = i
                     repeat(3) { mouth.animateTo(0.05f, tween(110)); mouth.animateTo(0.7f, tween(110)) }
@@ -185,64 +190,36 @@ fun LetterMonsterGame(
             )
         }
 
-        // ---- the monster
-        Box(
+        // ---- the monster: a cute 3D baby dino. The 3D view draws over app drawing, but
+        // only where the dino itself is, so the letter sits on a badge under its feet.
+        val boxModifier = Modifier
+            .offset { IntOffset((monsterCenter.x - radius * 1.3f).roundToInt(), (monsterCenter.y - radius * 1.3f).roundToInt()) }
+            .size(with(density) { (radius * 2.6f).toDp() })
+        DinoMonster(
+            mouth = mouth, shake = shake, hop = hop,
+            look = { lookAt?.let { ((it.x - monsterCenter.x) / (w * 0.5f)).coerceIn(-1f, 1f) } ?: 0f },
+            modifier = boxModifier,
+        )
+        if (letterMode) Box(
             Modifier
-                .offset { IntOffset((monsterCenter.x - radius * 1.3f).roundToInt(), (monsterCenter.y - radius * 1.3f).roundToInt()) }
-                .size(with(density) { (radius * 2.6f).toDp() })
-                .graphicsLayer {
-                    scaleX = breathe; scaleY = breathe
-                    translationX = shake.value * 18f
-                    translationY = -hop.value * radius * 0.35f
-                },
-            contentAlignment = Alignment.Center,
+                .offset { IntOffset(0, (monsterCenter.y + radius * 1.18f).roundToInt()) }
+                .fillMaxWidth(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val c = Offset(size.width / 2f, size.height / 2f)
-                val r = radius
-                // Fuzzy fur: a ring of bumps around the body.
-                repeat(22) { k ->
-                    val a = (2 * PI * k / 22).toFloat()
-                    drawCircle(bodyColour, r * 0.22f, c + Offset(cos(a) * r * 0.95f, sin(a) * r * 0.95f))
-                }
-                drawCircle(bodyColour, r, c)
-                // Two little horns.
-                drawCircle(CatoPalette.Gold, r * 0.16f, c + Offset(-r * 0.55f, -r * 1.05f))
-                drawCircle(CatoPalette.Gold, r * 0.16f, c + Offset(r * 0.55f, -r * 1.05f))
-                // Eyes that follow what you're holding.
-                val target = lookAt
-                listOf(-0.36f, 0.36f).forEach { ex ->
-                    val eye = c + Offset(ex * r, -r * 0.42f)
-                    drawCircle(Color.White, r * 0.24f, eye)
-                    val dir = if (target != null) {
-                        val local = target - (monsterCenter - c) - eye
-                        val d = hypot(local.x, local.y).coerceAtLeast(1f)
-                        Offset(local.x / d, local.y / d) * (r * 0.09f)
-                    } else Offset(0f, r * 0.04f)
-                    drawCircle(CatoPalette.Ink, r * 0.11f, eye + dir)
-                    drawCircle(Color.White, r * 0.035f, eye + dir + Offset(-r * 0.03f, -r * 0.04f))
-                }
-                // Big mouth.
-                val mh = r * (0.08f + 0.5f * mouth.value)
-                val mouthTop = c + Offset(-r * 0.45f, r * 0.0f)
-                drawOval(Color(0xFF5B1A2E), topLeft = mouthTop, size = Size(r * 0.9f, mh))
-                if (mouth.value > 0.25f) {
-                    drawOval(Color(0xFFE57691), topLeft = mouthTop + Offset(r * 0.2f, mh * 0.55f), size = Size(r * 0.5f, mh * 0.4f))
-                }
-                // Two teeth.
-                drawRect(Color.White, topLeft = mouthTop + Offset(r * 0.2f, 0f), size = Size(r * 0.13f, r * 0.12f))
-                drawRect(Color.White, topLeft = mouthTop + Offset(r * 0.57f, 0f), size = Size(r * 0.13f, r * 0.12f))
-            }
-            // The letter on its tummy.
-            if (letterMode) Text(
+            Text(
                 "$letter ${letter.lowercaseChar()}",
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
-                modifier = Modifier.offset(y = with(density) { (radius * 0.72f).toDp() }),
+                modifier = Modifier
+                    .graphicsLayer { scaleX = breathe; scaleY = breathe }
+                    .clip(RoundedCornerShape(50))
+                    .background(bodyColour)
+                    .border(3.dp, Color.White, RoundedCornerShape(50))
+                    .padding(horizontal = 22.dp, vertical = 2.dp),
             )
-            if (hearts > 0) HeartsPop(hearts)
         }
+        if (hearts > 0) Box(boxModifier, contentAlignment = Alignment.Center) { HeartsPop(hearts) }
 
         // ---- the food, waiting at the bottom
         foods.forEachIndexed { i, food ->
@@ -269,6 +246,9 @@ fun LetterMonsterGame(
                                 change.consume()
                                 scope.launch { positions[i].snapTo(positions[i].value + delta) }
                                 lookAt = positions[i].value
+                                // The dino grabs it as soon as it's close, so the food never
+                                // hides behind the 3D view while the child is still holding it.
+                                if ((positions[i].value - monsterCenter).getDistance() < radius * 0.9f) feed(i)
                             },
                             onDragEnd = {
                                 if (busy) return@detectDragGestures
@@ -290,6 +270,78 @@ fun LetterMonsterGame(
         }
     }
 }
+
+/**
+ * The letter monster: Models3D.DINO, a cute 3D baby dinosaur. The model has no built-in
+ * animations, so it is brought to life here from the game's own animation values:
+ * it breathes and sways, turns to look at the food you hold, stretches and squashes as
+ * it chomps ([mouth] 0 shut … 1 wide), hops for joy ([hop]) and shakes its head ([shake]).
+ */
+@Composable
+private fun DinoMonster(
+    mouth: Animatable<Float, AnimationVector1D>,
+    shake: Animatable<Float, AnimationVector1D>,
+    hop: Animatable<Float, AnimationVector1D>,
+    /** -1 food far left … 1 far right, 0 nothing held. */
+    look: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val engine = rememberEngine()
+    val modelLoader = rememberModelLoader(engine)
+    val dino = remember(modelLoader) {
+        ModelNode(
+            modelInstance = modelLoader.createModelInstance(Models3D.DINO),
+            autoAnimate = false, scaleToUnits = 1.6f, centerOrigin = Position(0f, 0f, 0f),
+        ).apply {
+            isEditable = false; isTouchable = false
+            // The model ships half-metallic, which reads as hard plastic; make it soft and matte.
+            modelInstance.materialInstances.forEach {
+                it.setParameter("metallicFactor", 0f)
+                it.setParameter("roughnessFactor", 0.65f)
+            }
+        }
+    }
+    val baseScale = remember(dino) { dino.scale }
+    val nodes = rememberNodes { add(dino) }
+    val camera = rememberCameraNode(engine) {
+        position = Position(0f, 0.12f, 2.6f)
+        lookAt(Position(0f, 0.05f, 0f))
+    }
+    var turn by remember { mutableStateOf(0f) }
+
+    Scene(
+        modifier = modifier,
+        engine = engine,
+        modelLoader = modelLoader,
+        isOpaque = false,
+        cameraNode = camera,
+        cameraManipulator = null,
+        childNodes = nodes,
+        onFrame = { nanos ->
+            val t = (nanos / 1_000_000_000.0 % 10_000).toFloat()
+            val chomp = mouth.value - 0.15f
+            val breathe = 1f + 0.025f * sin(t * 2.4f)
+            dino.scale = io.github.sceneview.math.Scale(
+                baseScale.x * breathe * (1f - 0.08f * chomp),
+                baseScale.y * breathe * (1f + 0.16f * chomp),
+                baseScale.z * breathe * (1f - 0.08f * chomp),
+            )
+            // The model's origin sits high, so lower it to stand in the middle of the view.
+            dino.position = Position(0f, DINO_DROP + hop.value * 0.2f, 0f)
+            // Ease the head turn towards whatever is being held.
+            turn += (look() - turn) * 0.15f
+            dino.rotation = Rotation(
+                x = chomp * 14f,
+                y = DINO_FACING + turn * 45f + shake.value * 28f + sin(t * 0.9f) * 6f,
+                z = sin(t * 1.3f) * 3f + hop.value * sin(t * 18f) * 8f,
+            )
+        },
+    )
+}
+
+/** Yaw that turns the dino from its side-on pose to a friendly three-quarter view. */
+private const val DINO_FACING = 45f
+private const val DINO_DROP = -0.75f
 
 /** A few hearts that float up from the monster after a yummy bite. */
 @Composable

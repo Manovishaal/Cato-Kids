@@ -176,3 +176,10 @@ Static weights (`app/src/main/res/font/nunito_*.ttf`) were cut from the variable
 published at https://github.com/google/fonts/tree/main/ofl/nunito. Licence text:
 https://openfontlicense.org.
 <!-- art:end -->
+
+## 3D characters (`app/src/main/assets/models3d/creatures/`)
+Shown live with SceneView in the Pre-KG games. Public domain — Creative Commons Zero (CC0 1.0).
+
+| File | Model | Creator | Source |
+|---|---|---|---|
+| cute-red-dino.glb | Cute Red Dino (the "Feed the monster" dino) | Exceptional_3D | https://poly.pizza/m/WAkBnE6ydO |
