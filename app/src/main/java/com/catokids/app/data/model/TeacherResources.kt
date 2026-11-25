@@ -60,4 +60,15 @@ data class LibraryActivity(
     val materials: List<String> = emptyList(),
     val durationMinutes: Int = 15,
     val pointsReward: Int = 10,
+    /** Done at home with a grown-up from everyday household items; assigned as homework. */
+    val atHome: Boolean = false,
+    /** Optional time-boxed plan ("5 min · Get ready …"); its minutes add up to [durationMinutes]. */
+    val steps: List<TimedStep> = emptyList(),
 )
+
+/** One time-boxed part of an activity plan. */
+data class TimedStep(val minutes: Int, val label: String, val text: String)
+
+/** "5 min · Get ready — …" lines, for homework instructions sent to families. */
+fun List<TimedStep>.asPlanText(): String =
+    joinToString("\n\n") { "⏱️ ${it.minutes} min · ${it.label}\n${it.text}" }

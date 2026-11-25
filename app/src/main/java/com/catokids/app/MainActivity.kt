@@ -16,10 +16,22 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val container = (application as CatoKidsApplication).container
 
+        // Debug builds only: `adb shell am start ... --es open_lesson <lesson id>` jumps
+        // straight into a lesson, so new games can be tested without unlocking the path.
+        val openLesson = if (BuildConfig.DEBUG) intent?.getStringExtra("open_lesson") else null
+        // Local engine QA; release builds ignore this extra.
+        if (BuildConfig.DEBUG) intent?.getStringExtra("godot_lesson")?.let { id ->
+            if (com.catokids.app.data.curriculum.CatoCurriculum.lesson(id)?.grade == com.catokids.app.data.model.Grade.LKG) {
+                startActivity(android.content.Intent(this, com.catokids.app.game.GodotGameActivity::class.java)
+                    .putExtra("lesson_id", id).putExtra("session_id", java.util.UUID.randomUUID().toString())
+                    .putExtra("sound_on", false))
+            }
+        }
+
         setContent {
             val profile by container.auth.profile.collectAsState()
             CatoKidsTheme(role = profile?.role) {
-                CatoApp(container)
+                CatoApp(container, debugOpenLesson = openLesson)
             }
         }
     }

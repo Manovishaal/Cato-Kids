@@ -100,7 +100,9 @@ fun AssignToClassDialog(
                             type = request.type,
                             instructions = request.instructions,
                             pointsReward = request.pointsReward,
-                            requiresSubmission = request.type == AssignmentType.ACTIVITY,
+                            // Like the homework composer: hand-in work unless it is a game to play.
+                            requiresSubmission = request.type == AssignmentType.ACTIVITY ||
+                                (request.type == AssignmentType.HOMEWORK && request.customGameId == null),
                             customGameId = request.customGameId,
                             courseId = request.courseId,
                             activityId = request.activityId,
