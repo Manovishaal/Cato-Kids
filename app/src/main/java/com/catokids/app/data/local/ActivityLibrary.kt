@@ -298,6 +298,10 @@ object ActivityLibrary {
         fineMotorReal5() +
         fineMotorReal6() +
         fineMotorReal7() +
+        CognitiveHomeActivities.all +
+        FineMotorHomeActivities.all +
+        GrossMotorHomeActivities.all +
+        SocialEmotionalHomeActivities.all +
         preKgWorkbookCrafts()
 
     /**

@@ -76,7 +76,7 @@ fun CreatorHubScreen(
                                 color = Color.White,
                             )
                             Text(
-                                "Content & tips for 16 skill areas, per class · 1705 ready-to-assign activities",
+                                "Content & tips for 16 skill areas, per class · ${com.catokids.app.data.local.ActivityLibrary.all.size} ready-to-assign activities",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.85f),
                             )

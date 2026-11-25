@@ -73,6 +73,7 @@ fun TeacherResourcesScreen(
     var tab by remember { mutableStateOf(ResourceTab.GUIDE) }
     var grade by remember { mutableStateOf(state.profile?.grade ?: Grade.PREKG) }
     var domainFilter by remember { mutableStateOf<DevelopmentalDomain?>(null) }
+    var homeOnly by remember { mutableStateOf(false) }
     var lessonDomain by remember { mutableStateOf<DevelopmentalDomain?>(null) }
     var reviewedKeys by remember { mutableStateOf(setOf<String>()) }
     var detailActivity by remember { mutableStateOf<LibraryActivity?>(null) }
@@ -84,7 +85,7 @@ fun TeacherResourcesScreen(
                 Spacer(Modifier.height(40.dp))
                 CatoTopBar(
                     title = "Teacher training library",
-                    subtitle = "📘 16 skill areas · 1705 ready-to-assign activities",
+                    subtitle = "📘 16 skill areas · ${ActivityLibrary.all.size} ready-to-assign activities",
                     onBack = onBack,
                 )
             }
@@ -174,14 +175,22 @@ fun TeacherResourcesScreen(
                                 emoji = { it?.emoji ?: "🗂️" },
                                 onSelect = { domainFilter = it },
                             )
+                            Spacer(Modifier.height(10.dp))
+                            CatoChipRow(
+                                options = listOf(false, true),
+                                selected = homeOnly,
+                                label = { if (it) "At home only" else "All activities" },
+                                emoji = { if (it) "🏠" else "🗂️" },
+                                onSelect = { homeOnly = it },
+                            )
                         }
                     }
                     // Plain expression, not `remember` — this LazyColumn content block isn't a
                     // @Composable context (only the item { } / items { } lambdas inside it are),
                     // and a cheap filter over the library doesn't need memoizing anyway.
-                    val activities = ActivityLibrary.forGrade(grade).let { list ->
-                        domainFilter?.let { d -> list.filter { it.domain == d } } ?: list
-                    }
+                    val activities = ActivityLibrary.forGrade(grade)
+                        .filter { a -> domainFilter == null || a.domain == domainFilter }
+                        .filter { a -> !homeOnly || a.atHome }
                     if (activities.isEmpty()) {
                         item {
                             EmptyState(
@@ -208,6 +217,16 @@ fun TeacherResourcesScreen(
             reviewed = reviewedKeys.contains(reviewKey(domain, grade)),
             onMarkReviewed = { reviewedKeys = reviewedKeys + reviewKey(domain, grade) },
             onClose = { lessonDomain = null },
+            homeActivityCount = remember(domain, grade) {
+                ActivityLibrary.forDomainAndGrade(domain, grade).count { it.atHome }
+            },
+            onStartHomework = {
+                // Straight to this skill area's at-home activities for the same class.
+                domainFilter = domain
+                homeOnly = true
+                tab = ResourceTab.ACTIVITIES
+                lessonDomain = null
+            },
         )
     }
 
@@ -217,9 +236,16 @@ fun TeacherResourcesScreen(
             onAssign = {
                 assignTarget = AssignRequest(
                     title = activity.title,
-                    type = AssignmentType.ACTIVITY,
+                    // At-home activities go out as homework for the family to do together.
+                    type = if (activity.atHome) AssignmentType.HOMEWORK else AssignmentType.ACTIVITY,
                     pointsReward = activity.pointsReward,
-                    instructions = "${activity.instructions}\n\nMaterials: ${activity.materials.ifEmpty { listOf("None needed") }.joinToString(", ")}",
+                    instructions = buildString {
+                        if (activity.atHome) append("To do at home with a grown-up (about ${activity.durationMinutes} min).\n\n")
+                        append("What it builds: ${activity.objective}")
+                        append("\n\nMaterials: ${activity.materials.ifEmpty { listOf("None needed") }.joinToString(", ")}")
+                        append("\n\n")
+                        append(if (activity.steps.isNotEmpty()) activity.steps.asPlanText() else activity.instructions)
+                    },
                 )
                 detailActivity = null
             },
@@ -327,6 +353,8 @@ private fun DomainLessonOverlay(
     reviewed: Boolean,
     onMarkReviewed: () -> Unit,
     onClose: () -> Unit,
+    homeActivityCount: Int = 0,
+    onStartHomework: () -> Unit = {},
 ) {
     val accent = CatoAccents[domain.ordinal % CatoAccents.size]
     val pages = LessonPage.entries
@@ -430,6 +458,16 @@ private fun DomainLessonOverlay(
                         Spacer(Modifier.weight(1f))
                     }
                 }
+            }
+            // Skill areas with take-home activities can go straight to setting homework.
+            if (homeActivityCount > 0) {
+                CatoButton(
+                    text = "Start homework · $homeActivityCount home activities",
+                    leading = "🏠",
+                    onClick = onStartHomework,
+                    color = CatoPalette.Success,
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                )
             }
         }
     }
@@ -668,7 +706,8 @@ private fun LibraryActivityRow(activity: LibraryActivity, onOpen: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(activity.title, style = MaterialTheme.typography.titleSmall, color = CatoPalette.Ink, maxLines = 1)
                 Text(
-                    "${activity.domain.title} · ${activity.durationMinutes} min",
+                    listOfNotNull(activity.domain.title, "🏠 At home".takeIf { activity.atHome }, "${activity.durationMinutes} min")
+                        .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = CatoPalette.InkSoft,
                 )
@@ -695,9 +734,10 @@ private fun LibraryActivityDetailDialog(
         onDismissRequest = onDismiss,
         title = { Text(activity.title) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    "${activity.domain.emoji} ${activity.domain.title} · ${activity.grade.longLabel}",
+                    "${activity.domain.emoji} ${activity.domain.title} · ${activity.grade.longLabel}" +
+                        if (activity.atHome) " · 🏠 Home activity" else "",
                     style = MaterialTheme.typography.labelMedium,
                     color = CatoPalette.PeriwinkleDeep,
                 )
@@ -705,8 +745,30 @@ private fun LibraryActivityDetailDialog(
                 Text("Objective", style = MaterialTheme.typography.labelLarge, color = CatoPalette.InkSoft)
                 Text(activity.objective, style = MaterialTheme.typography.bodyMedium, color = CatoPalette.Ink)
                 Spacer(Modifier.height(10.dp))
-                Text("How to run it", style = MaterialTheme.typography.labelLarge, color = CatoPalette.InkSoft)
-                Text(activity.instructions, style = MaterialTheme.typography.bodyMedium, color = CatoPalette.Ink)
+                if (activity.steps.isNotEmpty()) {
+                    Text("Plan · ${activity.durationMinutes} min", style = MaterialTheme.typography.labelLarge, color = CatoPalette.InkSoft)
+                    activity.steps.forEach { step ->
+                        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
+                            Box(
+                                Modifier
+                                    .width(64.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(CatoPalette.SkySoft)
+                                    .padding(vertical = 4.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text("${step.minutes} min", style = MaterialTheme.typography.labelMedium, color = CatoPalette.Ink) }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(step.label, style = MaterialTheme.typography.titleSmall, color = CatoPalette.Ink)
+                                Text(step.text, style = MaterialTheme.typography.bodyMedium, color = CatoPalette.Ink)
+                            }
+                        }
+                    }
+                } else {
+                    Text(if (activity.atHome) "What to do at home" else "How to run it",
+                        style = MaterialTheme.typography.labelLarge, color = CatoPalette.InkSoft)
+                    Text(activity.instructions, style = MaterialTheme.typography.bodyMedium, color = CatoPalette.Ink)
+                }
                 if (activity.materials.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Text("Materials", style = MaterialTheme.typography.labelLarge, color = CatoPalette.InkSoft)
@@ -720,7 +782,7 @@ private fun LibraryActivityDetailDialog(
                 )
             }
         },
-        confirmButton = { CatoButton(text = "Assign to class", onClick = onAssign) },
+        confirmButton = { CatoButton(text = if (activity.atHome) "Assign as homework" else "Assign to class", onClick = onAssign) },
         dismissButton = { CatoOutlineButton(text = "Close", onClick = onDismiss) },
     )
 }
